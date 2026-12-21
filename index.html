@@ -110,7 +110,7 @@ input:disabled,select:disabled{opacity:.7}
 <form id="fm">
 <label id="gAgent">담당자<input id="fAgent" maxlength="30"></label>
 <div id="gSold"><label>계약일<input id="fDate" type="date"></label></div>
-<div id="gHold"><div class="row2"><label>가계약 일시<input id="fStart" type="datetime-local"></label><label>유예기간<select id="fDays"><option value="1">1일</option><option value="2">2일</option><option value="3" selected>3일</option><option value="5">5일</option><option value="7">7일</option><option value="14">14일</option></select></label></div></div>
+<div id="gHold"><div class="row2"><label>가계약 일시<input id="fStart" type="datetime-local"></label><label>유예기간 (일)<input id="fDays" type="number" min="1" max="365" step="1" inputmode="numeric" value="3"></label></div><label>만료일시<input id="fExpire" type="datetime-local"></label></div>
 <p class="calc" id="fCalc"></p>
 <button class="btn" id="fSave" type="submit">저장</button>
 <p class="msg" id="fMsg" role="status"></p>
@@ -207,10 +207,12 @@ $('sClose').onclick=()=>sheet.close();
 sheet.addEventListener('click', e=>{ if(e.target===sheet) sheet.close(); });
 sheet.addEventListener('close', ()=>{ const p=sel; sel=null; if(p) paint(p); });
 function openSheet(id){ const p=sel; sel=id; if(p) paint(p); paint(id); $('fMsg').textContent=''; drawSheet(true); if(!sheet.open) sheet.showModal(); }
-const expireOf = () => { const st=parseLocal($('fStart').value.replace('T',' ')); return st ? new Date(st.getTime()+(+$('fDays').value)*864e5) : null; };
+const expireOf = () => parseLocal($('fExpire').value.replace('T',' '));
+function syncFromDays(){ const st=parseLocal($('fStart').value.replace('T',' ')), d=parseInt($('fDays').value,10); if(st && d>0) $('fExpire').value=fmt(new Date(st.getTime()+d*864e5)).replace(' ','T'); calc(); }
+function syncFromExpire(){ const st=parseLocal($('fStart').value.replace('T',' ')), ex=expireOf(); if(st && ex){ const d=(ex-st)/864e5; $('fDays').value = Number.isInteger(Math.round(d*100)/100) ? String(Math.round(d)) : d.toFixed(1); } calc(); }
 function calc(){ if(pick==='hold'){ const e=expireOf(); $('fCalc').innerHTML = e ? `만료 <b>${fmt(e)}</b>${e<=new Date()?' · 이미 지난 시각이에요':''}` : '가계약 일시를 넣어 주세요.'; } else if(pick==='open') $('fCalc').textContent='미분양으로 저장하면 담당자·가계약 정보가 지워져요.'; $('fCalc').hidden = pick==='sold'; }
 function setPick(s){ pick=s; document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.s===s)); $('gSold').hidden=s!=='sold'; $('gHold').hidden=s!=='hold'; $('gAgent').hidden=s==='open'; calc(); }
-$('fStart').oninput=calc; $('fDays').onchange=calc;
+$('fStart').oninput=syncFromDays; $('fDays').oninput=syncFromDays; $('fExpire').oninput=syncFromExpire;
 document.querySelector('.seg').onclick = e => { const b=e.target.closest('button'); if(b && editor) setPick(b.dataset.s); };
 function drawSheet(fill){
   const u=UNITS.get(sel); if(!u) return; const r=rec(sel), s=state(sel);
@@ -227,6 +229,7 @@ function drawSheet(fill){
     $('fDate').value = r.contract?.date || today();
     $('fStart').value = (r.hold?.start || fmt(new Date())).replace(' ','T').slice(0,16);
     $('fDays').value = String(r.hold?.days || 3);
+    if(r.hold?.expire) $('fExpire').value = r.hold.expire.replace(' ','T'); else syncFromDays();
     calc();
   }
   const can=!!editor;
@@ -237,8 +240,8 @@ function drawSheet(fill){
 $('fm').onsubmit = async e => { e.preventDefault(); if(!editor||busy) return; const id=sel; if(!id) return;
   const agent=$('fAgent').value.trim(); let r;
   if(pick==='sold'){ if(!agent){ $('fMsg').textContent='담당자를 넣어 주세요.'; return; } r={status:'sold', hold:null, contract:{agent, date:$('fDate').value||today()}}; }
-  else if(pick==='hold'){ if(!agent){ $('fMsg').textContent='담당자를 넣어 주세요.'; return; } const ex=expireOf(); if(!ex){ $('fMsg').textContent='가계약 일시를 넣어 주세요.'; return; } if(ex<=new Date()){ $('fMsg').textContent='만료 시각이 이미 지났어요.'; return; }
-    r={status:'open', contract:null, hold:{agent, start:$('fStart').value.replace('T',' '), days:+$('fDays').value, expire:fmt(ex)}}; }
+  else if(pick==='hold'){ if(!agent){ $('fMsg').textContent='담당자를 넣어 주세요.'; return; } const ex=expireOf(); if(!ex){ $('fMsg').textContent='만료일시를 넣어 주세요.'; return; } if(ex<=new Date()){ $('fMsg').textContent='만료 시각이 이미 지났어요.'; return; }
+    r={status:'open', contract:null, hold:{agent, start:$('fStart').value.replace('T',' '), days:Math.round((ex-parseLocal($('fStart').value.replace('T',' ')))/864e5*10)/10, expire:fmt(ex)}}; }
   else r={status:'open', hold:null, contract:null};
   r.at=Date.now(); r.by=editor.email;
   busy=true; $('fMsg').textContent='저장 중…';
