@@ -16,32 +16,37 @@ button{cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:0 10px}
 header{background:var(--band);color:var(--bandInk);padding:10px 0}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-size:20px;line-height:1.1;margin:0;font-weight:800}
+h1{font-size:19px;line-height:1.1;margin:0;font-weight:800;white-space:nowrap}
 .hr{display:flex;align-items:center;gap:8px}
 .live{font-size:12px;display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:#9aa}
 .dot.on{background:#1fd16a}
-.who{border:0;background:#ffffff40;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+.who{border:0;background:#ffffff40;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;min-height:34px;white-space:nowrap}
 main{padding:8px 0 16px}
 .legend{display:flex;gap:12px;font-size:12px;color:var(--soft);margin:0 0 6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--card);border-radius:12px;padding:4px;margin-bottom:8px}
 .tabs button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;font-size:15px;color:var(--soft)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.board{container-type:inline-size;--h:clamp(15px,calc((100svh - 200px) / 24),40px)}
-.bg{display:grid;gap:2px;grid-auto-rows:var(--h)}
-.fl{font-size:11px;font-weight:700;color:var(--soft);display:flex;align-items:center;justify-content:flex-end;padding-right:2px}
-.dh{font-size:12px;font-weight:800;text-align:center;align-self:end;border-bottom:2px solid var(--ink)}
+.board{container-type:inline-size;--h:clamp(16px,calc((100svh - 215px) / 23),44px)}
+.bg{display:flex;flex-direction:column}
+.rw{display:grid;grid-template-columns:var(--cols);column-gap:2px;height:var(--h);padding:1px 0}
+.rw.f{border-bottom:1px dashed #b4c1cf}
+.rw.hd{height:auto;min-height:18px}
+.fl{font-size:12px;font-weight:700;color:var(--soft);display:flex;align-items:center;justify-content:flex-end;padding-right:2px;font-variant-numeric:tabular-nums}
+.fr{justify-content:flex-start;padding:0 0 0 2px}
+.even{background:#f3f6f9;border-radius:3px}
+.dh{font-size:13px;font-weight:800;text-align:center;align-self:end;border-bottom:2px solid var(--ink);white-space:nowrap;overflow:visible;line-height:1.2}
 .ln{font-size:10px;font-weight:700;color:var(--soft);text-align:center;align-self:center}
 .th{font-size:10px;font-weight:700;text-align:center;align-self:center;overflow:hidden;white-space:nowrap}
-.u{border:1px solid var(--line);background:var(--open);border-radius:3px;padding:0;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink);overflow:hidden;white-space:nowrap}
+.u{border:1.5px solid #9fb0c2;background:var(--open);border-radius:3px;padding:0;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink);overflow:hidden;white-space:nowrap}
 .u.sold{background:var(--sold);border-color:transparent;color:#fff}
 .u.hold{background:var(--hold);border-color:transparent;color:var(--holdInk);font-weight:700}
 .u.sel{outline:2px solid var(--acc);outline-offset:1px}
 .u.flash{animation:fl 1.2s}
 @keyframes fl{0%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 .u span{display:none}
-@container (min-width:640px){.u span{display:inline}.th{font-size:12px}.fl{font-size:12px}}
+@container (min-width:640px){.u span{display:inline}.th{font-size:12px}.fl{font-size:13px}}
 .big .u span{display:inline}.big .u{font-size:14px}.big .th{font-size:13px}.big .fl{font-size:13px}
 .void{border-radius:3px;background:repeating-linear-gradient(45deg,transparent 0 4px,var(--line) 4px 5px);font-size:9px;color:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
 .note{font-size:14px;background:var(--card);border-radius:12px;padding:12px;margin-top:10px}
@@ -75,7 +80,7 @@ input:disabled,select:disabled{opacity:.7}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="hrow"><h1>센텀스퀘어 동호표</h1><div class="hr"><span class="live"><span class="dot" id="dot"></span><span id="liveTxt">불러오는 중</span></span><button class="who" id="who">편집자 로그인</button></div></div></div></header>
+<header><div class="wrap"><div class="hrow"><h1>센텀스퀘어 동호표</h1><div class="hr"><span class="live"><span class="dot" id="dot"></span><span id="liveTxt">불러오는 중</span></span><button class="who" id="who">로그인</button></div></div></div></header>
 <main><div class="wrap">
 <div class="legend"><span><i style="background:var(--sold)"></i>분양</span><span><i></i>미분양</span><span><i style="background:var(--hold)"></i>가계약</span></div>
 <div class="tabs" id="tabs" role="group" aria-label="보기"><button data-v="all" aria-pressed="true">전체</button><button data-v="101">101</button><button data-v="102">102</button><button data-v="103">103</button><button data-v="104">104</button></div>
@@ -158,21 +163,25 @@ $('tabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; vi
 function drawBoard(){
   const list = DONGS.filter(x=>view==='all'||x.d===view), big=view!=='all';
   $('board').classList.toggle('big', big);
-  const cols=[big?'34px':'22px']; list.forEach((x,i)=>{ if(i) cols.push('5px'); x.lines.forEach(()=>cols.push('minmax(0,1fr)')); });
-  let h='<div></div>';
-  list.forEach((x,i)=>{ if(i) h+='<div></div>'; h+=`<div class="dh" style="grid-column:span ${x.lines.length}">${x.d}동</div>`; });
-  h+='<div class="fl">호</div>';
-  list.forEach((x,i)=>{ if(i) h+='<div></div>'; x.lines.forEach(l=>h+=`<div class="ln">${l}</div>`); });
+  const cols=[big?'34px':'22px']; list.forEach((x,i)=>{ if(i) cols.push('6px'); x.lines.forEach(()=>cols.push('minmax(0,1fr)')); });
+  const sp = i => i ? '<div></div>' : '';
+  let h='<div class="rw hd"><div></div>';
+  list.forEach((x,i)=>{ h+=sp(i)+`<div class="dh" style="grid-column:span ${x.lines.length}">${x.d}동</div>`; });
+  h+='</div><div class="rw hd"><div class="fl">호</div>';
+  list.forEach((x,i)=>{ h+=sp(i); x.lines.forEach(l=>h+=`<div class="ln">${l}</div>`); });
+  h+='</div>';
   for(let f=TOP; f>=BOTTOM; f--){
-    h+=`<div class="fl">${f}${big?'F':''}</div>`;
-    list.forEach((x,i)=>{ if(i) h+='<div></div>';
+    h+=`<div class="rw f"><div class="fl">${f}${big?'F':''}</div>`;
+    list.forEach((x,i)=>{ h+=sp(i);
       if(x.voids?.[f]){ h+=`<div class="void" style="grid-column:span ${x.lines.length}">${x.voids[f]}</div>`; return; }
       x.lines.forEach(l=>{ const id=`${x.d}-${f}${p2(l)}`; h+= UNITS.has(id) ? `<button class="u" id="c-${id}" data-id="${id}"><span>${f}${p2(l)}</span></button>` : '<div></div>'; });
     });
+    h+='</div>';
   }
-  h+=`<div class="fl">${big?'타입':'125'}</div>`;
-  list.forEach((x,i)=>{ if(i) h+='<div></div>'; x.lines.forEach(l=>{ const t=x.types[l]; h+=`<div class="th">${big?t:t.startsWith('125')?t.slice(3):''}</div>`; }); });
-  $('grid').style.gridTemplateColumns=cols.join(' ');
+  h+=`<div class="rw hd"><div class="fl">${big?'타입':'125'}</div>`;
+  list.forEach((x,i)=>{ h+=sp(i); x.lines.forEach(l=>{ const t=x.types[l]; h+=`<div class="th">${big?t:t.startsWith('125')?t.slice(3):''}</div>`; }); });
+  h+='</div>';
+  $('grid').style.setProperty('--cols', cols.join(' '));
   $('grid').innerHTML=h;
   UNITS.forEach((_,id)=>paint(id));
 }
@@ -231,7 +240,7 @@ $('lClose').onclick=()=>login.close();
 $('lf').onsubmit = async e => { e.preventDefault(); $('lMsg').textContent='로그인 중…';
   try{ await signInWithEmailAndPassword(auth, $('lEmail').value.trim(), $('lPw').value); $('lPw').value=''; login.close(); }
   catch(err){ $('lMsg').textContent='이메일이나 비밀번호가 맞지 않아요.'; } };
-onAuthStateChanged(auth, u => { editor=u; $('who').textContent = u ? '로그아웃' : '편집자 로그인'; $('seedBox').hidden = !(u && loaded && !Object.keys(data).length); if(sheet.open) drawSheet(false); });
+onAuthStateChanged(auth, u => { editor=u; $('who').textContent = u ? '로그아웃' : '로그인'; $('seedBox').hidden = !(u && loaded && !Object.keys(data).length); if(sheet.open) drawSheet(false); });
 
 /* ---- 처음 데이터 넣기 ---- */
 $('seedBtn').onclick = async () => {
