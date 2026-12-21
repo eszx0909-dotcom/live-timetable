@@ -76,25 +76,23 @@ input:disabled,select:disabled{opacity:.7}
 .btn.sub{background:var(--card);color:var(--ink)}
 .msg{font-size:14px;min-height:1.3em;margin:6px 0 0;color:#a54400}
 .meta{font-size:13px;color:var(--soft);margin-top:8px}
-#lock{position:fixed;inset:0;z-index:50;background:var(--band);color:var(--bandInk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
-#lock h2{margin:0;font-size:26px;font-weight:800}
-#lock p{margin:0;font-size:15px;min-height:1.4em}
-.pins{display:flex;gap:14px}
-.pins i{width:16px;height:16px;border-radius:50%;border:2px solid var(--bandInk)}
-.pins i.on{background:var(--bandInk)}
-.pins.bad{animation:sh .35s}
-@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
-.pad button{height:72px;border-radius:50%;border:0;background:#ffffff55;font-size:26px;font-weight:700;color:var(--bandInk)}
-.pad button:active{background:#ffffffaa}
-.pad .k0{grid-column:2}
+#gate{position:fixed;inset:0;z-index:50;background:var(--band);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate form{background:var(--bg);border-radius:20px;padding:24px 20px;width:100%;max-width:360px;display:grid;gap:12px}
+#gate h2{margin:0;font-size:26px;font-weight:800}
+#gate p{margin:0;color:var(--soft);font-size:14px}
+#gate .msg{color:#a54400;min-height:1.3em}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.chk input{width:22px;height:22px;min-height:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="lock" role="dialog" aria-label="잠금"><h2>동호표</h2><p id="lockMsg">비밀번호 4자리를 입력하세요</p><div class="pins" id="pins"><i></i><i></i><i></i><i></i></div>
-<div class="pad" id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="0" class="k0">0</button><button data-k="del" aria-label="지우기">⌫</button></div></div>
-<header><div class="wrap"><div class="hrow"><h1>동호표</h1><div class="hr"><span class="live"><span class="dot" id="dot"></span><span id="liveTxt">불러오는 중</span></span><button class="who" id="who">로그인</button></div></div></div></header>
+<div id="gate"><form id="gf"><h2>동호표</h2><p>로그인해야 볼 수 있어요</p>
+<label>아이디<input id="gEmail" type="email" autocomplete="username" required></label>
+<label>비밀번호<input id="gPw" type="password" autocomplete="current-password" required></label>
+<label class="chk"><input id="gSave" type="checkbox"> 아이디 저장</label>
+<button class="btn" type="submit" id="gBtn">로그인</button><p class="msg" id="gMsg" role="status"></p></form></div>
+<header><div class="wrap"><div class="hrow"><h1>동호표</h1><div class="hr"><span class="live"><span class="dot" id="dot"></span><span id="liveTxt">불러오는 중</span></span><button class="who" id="who" hidden>로그아웃</button></div></div></div></header>
 <main><div class="wrap">
 <div class="legend"><span><i style="background:var(--sold)"></i>분양</span><span><i></i>미분양</span><span><i style="background:var(--hold)"></i>가계약</span></div>
 <div class="tabs" id="tabs" role="group" aria-label="보기"><button data-v="all" aria-pressed="true">전체</button><button data-v="101">101</button><button data-v="102">102</button><button data-v="103">103</button><button data-v="104">104</button></div>
@@ -116,10 +114,7 @@ input:disabled,select:disabled{opacity:.7}
 <p class="meta" id="sMeta"></p>
 </div></dialog>
 
-<dialog id="login" aria-labelledby="lTitle"><div class="sh">
-<div class="shHead"><div><h2 id="lTitle">편집자 로그인</h2><p>등록된 편집자만 상태를 바꿀 수 있어요.</p></div><button class="x" id="lClose" aria-label="닫기">✕</button></div>
-<form id="lf"><label>이메일<input id="lEmail" type="email" autocomplete="username" required></label><label>비밀번호<input id="lPw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">로그인</button><p class="msg" id="lMsg" role="status"></p></form>
-</div></dialog>
+
 
 <script type="module">
 /* ===== Firebase 설정 (live-timetable-53f71) ===== */
@@ -232,7 +227,7 @@ function drawSheet(fill){
   }
   const can=!!editor;
   document.querySelectorAll('#fm input,#fm select,.seg button').forEach(el=>el.disabled=!can);
-  $('fSave').disabled=!can; $('fSave').textContent = can ? '저장' : '보기 전용 · 편집자 로그인 후 변경 가능';
+  $('fSave').disabled=!can; $('fSave').textContent = can ? '저장' : '보기 전용 계정이에요';
   $('sMeta').textContent = r.at ? `최근 변경 ${fmt(new Date(r.at))} · ${r.by||''}` : '';
 }
 $('fm').onsubmit = async e => { e.preventDefault(); if(!editor||busy) return; const id=sel; if(!id) return;
@@ -248,13 +243,22 @@ $('fm').onsubmit = async e => { e.preventDefault(); if(!editor||busy) return; co
 };
 
 /* ---- 로그인 ---- */
-const login=$('login');
-$('who').onclick = async () => { if(editor){ await signOut(auth); return; } $('lMsg').textContent=''; login.showModal(); };
-$('lClose').onclick=()=>login.close();
-$('lf').onsubmit = async e => { e.preventDefault(); $('lMsg').textContent='로그인 중…';
-  try{ await signInWithEmailAndPassword(auth, $('lEmail').value.trim(), $('lPw').value); $('lPw').value=''; login.close(); }
-  catch(err){ $('lMsg').textContent='이메일이나 비밀번호가 맞지 않아요.'; } };
-onAuthStateChanged(auth, u => { editor=u; $('who').textContent = u ? '로그아웃' : '로그인'; $('seedBox').hidden = !(u && loaded && !Object.keys(data).length); if(sheet.open) drawSheet(false); });
+const VIEWER = '1@1.com';  // 보기용 계정 (이 계정은 보기만 가능)
+const ls = { get(k){ try{return localStorage.getItem(k)}catch(_){return null} }, set(k,v){ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v) }catch(_){} } };
+const savedId = ls.get('dh_id'); if(savedId){ $('gEmail').value=savedId; $('gSave').checked=true; }
+$('who').onclick = async () => { await signOut(auth); };
+$('gf').onsubmit = async e => { e.preventDefault(); const em=$('gEmail').value.trim(); $('gMsg').textContent='로그인 중…'; $('gBtn').disabled=true;
+  try{ await signInWithEmailAndPassword(auth, em, $('gPw').value); ls.set('dh_id', $('gSave').checked ? em : null); $('gPw').value=''; $('gMsg').textContent=''; }
+  catch(err){ $('gMsg').textContent='아이디나 비밀번호가 맞지 않아요.'; }
+  $('gBtn').disabled=false; };
+onAuthStateChanged(auth, u => {
+  editor = (u && u.email !== VIEWER) ? u : null;
+  $('gate').hidden = !!u;
+  $('who').textContent='로그아웃'; $('who').hidden = !u;
+  if(u) start(); else { stop(); if(sheet.open) sheet.close(); if(!$('gEmail').value) $('gEmail').focus(); else $('gPw').focus(); }
+  $('seedBox').hidden = !(editor && loaded && !Object.keys(data).length);
+  if(sheet.open) drawSheet(false);
+});
 
 /* ---- 처음 데이터 넣기 ---- */
 $('seedBtn').onclick = async () => {
@@ -264,29 +268,20 @@ $('seedBtn').onclick = async () => {
   try{ await setDoc(boardRef, out); }catch(err){ $('seedBtn').disabled=false; alert('넣지 못했어요: '+(err?.code||'')); }
 };
 
-/* ---- 잠금화면 ---- */
-const LOCK_HASH = "57c3b43ae324d060d0d43db81da3769dbe2a3c1274788d6b4e05049a85a98f29";
-const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-let pin='', started=false;
-const ss = { get(k){ try{return sessionStorage.getItem(k)}catch(_){return null} }, set(k,v){ try{sessionStorage.setItem(k,v)}catch(_){} } };
-function showPins(){ [...$('pins').children].forEach((d,i)=>d.classList.toggle('on', i<pin.length)); }
-async function tryPin(){ if(await sha('centum-dongho:'+pin)===LOCK_HASH){ ss.set('dh_unlock','1'); unlock(); } else { $('pins').classList.add('bad'); $('lockMsg').textContent='비밀번호가 맞지 않아요'; setTimeout(()=>{ $('pins').classList.remove('bad'); pin=''; showPins(); },400); } }
-$('pad').onclick = e => { const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k==='del') pin=pin.slice(0,-1); else if(pin.length<4) pin+=k; showPins(); if(pin.length===4) tryPin(); };
-addEventListener('keydown', e => { if($('lock').hidden) return; if(/^[0-9]$/.test(e.key) && pin.length<4){ pin+=e.key; showPins(); if(pin.length===4) tryPin(); } else if(e.key==='Backspace'){ pin=pin.slice(0,-1); showPins(); } });
-function unlock(){ $('lock').hidden=true; if(!started){ started=true; start(); } }
-
 /* ---- 실시간 연결 ---- */
 drawBoard();
-if(ss.get('dh_unlock')==='1') unlock();
+let unsub=null;
 function start(){
-onSnapshot(boardRef, snap => {
+if(unsub) return;
+unsub = onSnapshot(boardRef, snap => {
   const prev=data; data = snap.exists() ? snap.data() : {}; loaded=true;
   $('dot').classList.add('on'); $('liveTxt').textContent='실시간';
   UNITS.forEach((_,id)=>{ const a=JSON.stringify(prev[key(id)]||null), b=JSON.stringify(data[key(id)]||null); if(a!==b) paint(id, Object.keys(prev).length>0 && !snap.metadata.hasPendingWrites); });
   $('seedBox').hidden = !(editor && !Object.keys(data).length);
   if(sheet.open) drawSheet(false);
-}, () => { $('dot').classList.remove('on'); $('liveTxt').textContent='연결 안 됨 · 설정 확인'; });
+}, () => { unsub=null; $('dot').classList.remove('on'); $('liveTxt').textContent='볼 권한이 없는 계정이에요'; });
 }
+function stop(){ if(unsub){ unsub(); unsub=null; } data={}; loaded=false; UNITS.forEach((_,id)=>paint(id)); $('dot').classList.remove('on'); $('liveTxt').textContent=''; }
 setInterval(()=>UNITS.forEach((_,id)=>paint(id)), 60000);
 </script>
 </body>
