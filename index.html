@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>동호표</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4fb3e8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{color-scheme:light;--bg:#ffffff;--ink:#10223a;--soft:#5a6b80;--line:#cfd9e3;--band:#4fb3e8;--bandInk:#0b1726;--card:#f1f6fa;--acc:#ff7a1a;--sold:#2f9e5b;--open:#ffffff;--hold:#ffd34d;--holdInk:#1d1600}
@@ -284,5 +288,6 @@ unsub = onSnapshot(boardRef, snap => {
 function stop(){ if(unsub){ unsub(); unsub=null; } data={}; loaded=false; UNITS.forEach((_,id)=>paint(id)); $('dot').classList.remove('on'); $('liveTxt').textContent=''; }
 setInterval(()=>UNITS.forEach((_,id)=>paint(id)), 60000);
 </script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
 </html>
